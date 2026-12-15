@@ -44,7 +44,7 @@ click.rich_click.COMMAND_GROUPS = {
         },
         {
             "name": "Server commands",
-            "commands": ["server-start", "server-resume", "server-stop", "backup-create", "backup-static-create"],
+            "commands": ["server-start", "server-resume", "server-stop", "server-status", "backup-create", "backup-static-create"],
         },
         {
             "name": "Game commands",
@@ -189,6 +189,16 @@ def stopServer():
             esm.sendSaveAndExit()
         except TimeoutError as ex:
             log.error(f"Could not stop server. Is it running at all? {ex}")
+
+
+@cli.command(name="server-status", short_help="reports whether the game server is running")
+def serverStatus():
+    """Checks for a running process matching the configured dedicated server executable."""
+    with LogContext():
+        esm = ServiceRegistry.get(EsmMain)
+        processes = esm.dedicatedServer.getProcessByName(esm.config.filenames.dedicatedExe)
+        running = any(process.is_running() for process in processes)
+        click.echo("Game server is running." if running else "Game server is not running.")
 
 
 @cli.command(name="server-resume", short_help="resumes execution of esm if the gameserver is still running. Will start the additional helpers if required, as described in server-start")

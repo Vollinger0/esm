@@ -100,6 +100,8 @@ The custom backup system is compatible with EAH, so you can select them when res
 Just start the server with `esm server-start`. You can CTRL+C out of it, this will not stop the gameserver, but the ram-synchronizer will stop working (if ramdisk usage is enabled). Just use `esm server-resume` to re-attach to the running gameserver and restart the ram-synchronizer.
 You can stop the server with either `esm server-stop`, EAH or clicking the 'save and exit' button in the graphical overlay (if enabled).
 
+Use `esm server-status` to check whether the game server is running without starting or stopping it.
+
 ## filesystem structure (default)
 This is how the file system tree looks like, when it is set up after ramdisk-install, ramdisk-setup and a few create-backup runs (default configuration, only important bits are shown)
 
