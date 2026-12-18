@@ -3,9 +3,13 @@ from pathlib import Path
 from typing import List
 import logging
 import socket
+import subprocess
 import threading
 import time
 import sys
+
+import psutil
+
 from esm import Tools
 from esm.EsmGameChatService import EsmGameChatService
 from esm.EsmHaimsterConnector import EsmHaimsterConnector
@@ -913,6 +917,49 @@ class EsmMain:
             saves the effective config to the given filePath
         """
         self.configService.saveConfig(Path(filePath), overwrite)
+
+    def getEahExecutable(self, eahPath=None) -> Path:
+        directory = Path(eahPath) if eahPath is not None else self.config.paths.eah
+        return (directory / "EmpAdminHelper.exe").resolve()
+
+    def getEahProcesses(self, executable: Path):
+        processes = []
+        for process in psutil.process_iter(["exe", "status"]):
+            image = process.info["exe"]
+            if not image or Path(image) != executable:
+                continue
+            if process.info["status"] != psutil.STATUS_ZOMBIE and process.is_running():
+                processes.append(process)
+        return processes
+
+    def startEah(self, eahPath=None):
+        executable = self.getEahExecutable(eahPath)
+        if self.getEahProcesses(executable):
+            log.info("EAH is already running.")
+            return
+        if self.config.general.debugMode:
+            log.info("Debug mode: would launch EAH from '%s'.", executable)
+            return
+        process = subprocess.Popen([str(executable)], cwd=executable.parent)
+        log.info("Launched EAH (PID %s).", process.pid)
+
+    def stopEah(self, eahPath=None):
+        processes = self.getEahProcesses(self.getEahExecutable(eahPath))
+        if not processes:
+            log.info("EAH is not running.")
+            return
+        if self.config.general.debugMode:
+            log.info("Debug mode: would terminate EAH.")
+            return
+        for process in processes:
+            try:
+                process.terminate()
+            except psutil.NoSuchProcess:
+                continue
+        _, alive = psutil.wait_procs(processes, timeout=10)
+        if alive:
+            raise TimeoutError("EAH did not stop within 10 seconds.")
+        log.info("EAH stopped.")
 
     def triggerEahRestart(self, eahPath: str = None, stop: bool = False, delay: int = 60):
         """

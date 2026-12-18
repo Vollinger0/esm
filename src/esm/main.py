@@ -2,6 +2,7 @@ import importlib
 import logging
 import random
 import signal
+import psutil
 import rich_click as click
 import sys
 from pathlib import Path
@@ -51,6 +52,10 @@ click.rich_click.COMMAND_GROUPS = {
             "commands": ["game-install", "game-update", "scenario-update", "delete-all"],
         },
         {
+            "name": "EAH commands",
+            "commands": ["eah-start", "eah-stop", "eah-status", "eah-restart"],
+        },
+        {
             "name": "Tool commands",
             "commands": [
                 "tool-deletecache",
@@ -61,7 +66,6 @@ click.rich_click.COMMAND_GROUPS = {
                 "tool-shareddata-server",
                 "tool-haimster-connector",
                 "tool-export-chatlog",
-                "eah-restart",
                 "tool-effectiveconfig"
             ],
         },
@@ -568,6 +572,40 @@ def toolEfectiveConfig(configfile, overwrite):
     with LogContext():
         esm = ServiceRegistry.get(EsmMain)
         esm.saveEffectiveConfig(configfile, overwrite)
+
+
+@cli.command(name="eah-start", short_help="launches EAH if it is not already running")
+@click.option('--eahpath', metavar='<path>', help="path to an alternative EAH installation")
+def startEah(eahpath):
+    """Launches EmpAdminHelper.exe from the selected EAH installation and returns."""
+    with LogContext():
+        esm = ServiceRegistry.get(EsmMain)
+        try:
+            esm.startEah(eahpath)
+        except OSError as ex:
+            raise click.ClickException(f"Could not start EAH: {ex}") from ex
+
+
+@cli.command(name="eah-stop", short_help="terminates the running EAH process")
+@click.option('--eahpath', metavar='<path>', help="path to an alternative EAH installation")
+def stopEah(eahpath):
+    """Terminates EAH directly, without using its Import Commands feature."""
+    with LogContext():
+        esm = ServiceRegistry.get(EsmMain)
+        try:
+            esm.stopEah(eahpath)
+        except (OSError, psutil.Error) as ex:
+            raise click.ClickException(f"Could not stop EAH: {ex}") from ex
+
+
+@cli.command(name="eah-status", short_help="reports whether the EAH process is running")
+@click.option('--eahpath', metavar='<path>', help="path to an alternative EAH installation")
+def eahStatus(eahpath):
+    """Checks for a running EmpAdminHelper.exe from the selected EAH installation."""
+    with LogContext():
+        esm = ServiceRegistry.get(EsmMain)
+        running = bool(esm.getEahProcesses(esm.getEahExecutable(eahpath)))
+        click.echo("EAH is running." if running else "EAH is not running.")
 
 
 @cli.command(name="eah-restart", short_help="restarts (or stops) EAH using its import-commands feature. Will only work if its running, of course.")

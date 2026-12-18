@@ -88,6 +88,15 @@ These "-async" scripts start the real script asynchroneously in the background a
 You can absolutely automate a whole server maintenance this way, e.g. have the server automatically create a backup, shut down, update, change a config, wipe half the galaxy and start up again in the middle of the night while you're sleeping :)
 The custom backup system is compatible with EAH, so you can select them when restoring stuff from EAH. The backup system also backs up EAH's tool data.
 
+### EAH process commands
+
+- `esm eah-start` launches `EmpAdminHelper.exe` if it is not already running and returns without waiting for EAH to exit.
+- `esm eah-stop` terminates the EAH process directly. On Windows this is a forced stop, not an EAH-managed shutdown.
+- `esm eah-status` reports whether the EAH process is running without changing it.
+
+These commands use `paths.eah` from the configuration. Use `--eahpath <directory>` to target a different EAH installation.
+`esm eah-restart` (including its `--stop` option) still uses EAH's Import Commands feature and requires EAH to be running.
+
 ### EAH limitations
 - EAH's "Run shell" task does not support passing parameters to scripts as command line arguments, so you have to create custom batch files for every command you want to execute there.
 - EAH's "Run shell" task calls are **synchroneous**. This means that EAH will be **blocked** until the script finished. Use the -async scripts to solve that.
