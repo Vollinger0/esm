@@ -90,13 +90,15 @@ The custom backup system is compatible with EAH, so you can select them when res
 
 ### EAH process commands
 
-- `esm eah-start` launches `EmpAdminHelper.exe` if it is not already running and returns without waiting for EAH to exit.
-- `esm eah-stop` terminates the EAH process directly. On Windows this is a forced stop, not an EAH-managed shutdown.
-- `esm eah-status` reports whether the EAH process is running without changing it.
+- `esm eah start` launches `EmpAdminHelper.exe` if it is not already running and returns without waiting for EAH to exit.
+- `esm eah stop` terminates the EAH process directly. On Windows this is a forced stop, not an EAH-managed shutdown.
+- `esm eah restart` runs `stop` followed by `start`. If EAH was not running, it starts it.
+- `esm eah status` reports whether the EAH process is running without changing it.
+- `esm eah trigger-restart-command` replaces `esm eah-restart`. It uses EAH's Import Commands feature and requires EAH to be running. Use `--stop` to request a shutdown instead.
 
 These commands use `paths.eah` from the configuration. Use `--eahpath <directory>` to target a different EAH installation.
-`eah-start` and `eah-stop` clear any leftover `Import Commands/TOOL_RESTART.txt` in that installation, even if EAH is already in the requested state.
-`esm eah-restart` (including its `--stop` option) still uses EAH's Import Commands feature and requires EAH to be running.
+`esm eah start` and `esm eah stop` clear any leftover `Import Commands/TOOL_RESTART.txt` in that installation, even if EAH is already in the requested state.
+The existing `esm eah-start`, `esm eah-stop`, and `esm eah-status` commands remain available as aliases.
 
 ### EAH limitations
 - EAH's "Run shell" task does not support passing parameters to scripts as command line arguments, so you have to create custom batch files for every command you want to execute there.
