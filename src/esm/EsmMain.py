@@ -32,6 +32,7 @@ from esm.EsmWipeService import EsmWipeService
 from esm.ServiceRegistry import ServiceRegistry
 
 log = logging.getLogger(__name__)
+EAH_RESTART_COMMAND = Path("Import Commands") / "TOOL_RESTART.txt"
 
 class EsmMain:
     """
@@ -918,9 +919,15 @@ class EsmMain:
         """
         self.configService.saveConfig(Path(filePath), overwrite)
 
+    def getEahDirectory(self, eahPath=None) -> Path:
+        return (Path(eahPath) if eahPath is not None else self.config.paths.eah).resolve()
+
     def getEahExecutable(self, eahPath=None) -> Path:
-        directory = Path(eahPath) if eahPath is not None else self.config.paths.eah
-        return (directory / "EmpAdminHelper.exe").resolve()
+        return (self.getEahDirectory(eahPath) / "EmpAdminHelper.exe").resolve()
+
+    def clearEahRestartCommand(self, eahPath=None):
+        if not self.config.general.debugMode:
+            (self.getEahDirectory(eahPath) / EAH_RESTART_COMMAND).unlink(missing_ok=True)
 
     def getEahProcesses(self, executable: Path):
         processes = []
@@ -933,6 +940,7 @@ class EsmMain:
         return processes
 
     def startEah(self, eahPath=None):
+        self.clearEahRestartCommand(eahPath)
         executable = self.getEahExecutable(eahPath)
         if self.getEahProcesses(executable):
             log.info("EAH is already running.")
@@ -944,6 +952,7 @@ class EsmMain:
         log.info("Launched EAH (PID %s).", process.pid)
 
     def stopEah(self, eahPath=None):
+        self.clearEahRestartCommand(eahPath)
         processes = self.getEahProcesses(self.getEahExecutable(eahPath))
         if not processes:
             log.info("EAH is not running.")
@@ -969,10 +978,10 @@ class EsmMain:
         """
         if eahPath is None:
             eahPath = self.config.paths.eah
-        pathToEah = Path(eahPath).resolve()
+        pathToEah = self.getEahDirectory(eahPath)
         if not pathToEah.exists():
             raise WrongParameterError(f"path to EAH at '{eahPath}' does not exist.")
-        importCommandsPath = pathToEah.joinpath("Import Commands").absolute()
+        importCommandsPath = pathToEah / EAH_RESTART_COMMAND.parent
         if not importCommandsPath.exists():
             raise AdminRequiredException(f"'Import Commands' folder at '{eahPath}' does not exist but should, is the game installed correctly? Or is EAH not provided with it any more?")
 
@@ -981,7 +990,7 @@ class EsmMain:
         if stop:
             commandFileName = "TOOL_STOP.txt"
         else:
-            commandFileName = "TOOL_RESTART.txt"
+            commandFileName = EAH_RESTART_COMMAND.name
         commandFilePath = importCommandsPath.joinpath(commandFileName).absolute()
         commandFilePath.touch()
         # for some reason, eah doesn't always pick up that we created the file the first time, but it works way more reliable if we do twice.

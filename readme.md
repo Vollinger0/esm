@@ -95,6 +95,7 @@ The custom backup system is compatible with EAH, so you can select them when res
 - `esm eah-status` reports whether the EAH process is running without changing it.
 
 These commands use `paths.eah` from the configuration. Use `--eahpath <directory>` to target a different EAH installation.
+`eah-start` and `eah-stop` clear any leftover `Import Commands/TOOL_RESTART.txt` in that installation, even if EAH is already in the requested state.
 `esm eah-restart` (including its `--stop` option) still uses EAH's Import Commands feature and requires EAH to be running.
 
 ### EAH limitations
