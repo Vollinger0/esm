@@ -174,7 +174,7 @@ def startServer():
         esm = ServiceRegistry.get(EsmMain)
         esm.checkAndWaitForOtherInstances()
         start = getTimer()
-        with EsmLogger.console.status("Server running...") as status:
+        with EsmLogger.status("Server running...") as status:
             esm.startServerAndWait()
             status.stop()
         log.info(f"Server was running for {getElapsedTime(start)} and has stopped now.")
@@ -208,7 +208,7 @@ def resumeServer():
         esm = ServiceRegistry.get(EsmMain)
         esm.checkAndWaitForOtherInstances()
         try:
-            with EsmLogger.console.status("Server running...") as status:
+            with EsmLogger.status("Server running...") as status:
                 esm.resumeServerAndWait()
                 status.stop()
         except TimeoutError as ex:
@@ -466,7 +466,7 @@ def toolSharedDataServer(resume, force_recreate):
         esm = ServiceRegistry.get(EsmMain)
         esm.setUpLogging(caller="esm-shareddata-server", streamLogLevel=EsmLogger.streamLogLevel, fileLogLevel=EsmLogger.fileLogLevel)
         with Timer() as timer:
-            with EsmLogger.console.status("Server running...") as status:
+            with EsmLogger.status("Server running...") as status:
                 esm.startSharedDataServer(resume, force_recreate, wait=True)
             status.stop()
         log.info(f"Server was running for {timer.elapsedTime} and has stopped now.")
@@ -487,7 +487,7 @@ def toolHaimsterConnector():
         esm = ServiceRegistry.get(EsmMain)
         esm.setUpLogging(caller="esm-haimster-connector", streamLogLevel=EsmLogger.streamLogLevel, fileLogLevel=EsmLogger.fileLogLevel)
         with Timer() as timer:
-            with EsmLogger.console.status("Server running...") as status:
+            with EsmLogger.status("Server running...") as status:
                 esm.startHaimsterConnectorAndWait()
             status.stop()
         log.info(f"Server was running for {timer.elapsedTime} and has stopped now.")
@@ -530,7 +530,7 @@ def terminateGalaxy(i_am_darkestwarrior, i_am_vollinger, i_am_kreliz, who_is_kr0
 
         try:
             esm.openSocket(raiseException=True)
-            with EsmLogger.console.status("Destroying worlds...") as status:
+            with EsmLogger.status("Destroying worlds...") as status:
                 try:
                     while True:
                         pass

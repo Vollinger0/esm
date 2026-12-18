@@ -47,6 +47,12 @@ class EsmLogger:
             logging.debug(f"Logging initialized, logging to console only")
 
     @staticmethod
+    def status(message: str):
+        console = EsmLogger.console
+        spinner = "line" if console.options.ascii_only else "dots"
+        return console.status(message, spinner=spinner)
+
+    @staticmethod
     def configureUvicornLogging(logLevel=None):
         """
         Configure Uvicorn's logging to use the same handlers as EsmLogger
